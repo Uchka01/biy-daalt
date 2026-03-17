@@ -1,0 +1,1817 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Queen Seth - Бүх AI. Нэг Газар.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Space Grotesk', 'sans-serif'],
+            body: ['Roboto Mono', 'sans-serif'],
+          },
+          colors: {
+            bg: '#08080c',
+            surface: '#0e0e14',
+            card: '#14141c',
+            border: '#1e1e2a',
+            muted: '#5a5a70',
+            accent: '#c9a227',
+            accentAlt: '#8b5cf6',
+            highlight: '#e8e8f0',
+            queen: '#c9a227',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #08080c;
+      --surface: #0e0e14;
+      --card: #14141c;
+      --border: #1e1e2a;
+      --muted: #5a5a70;
+      --accent: #c9a227;
+      --accent-alt: #8b5cf6;
+      --highlight: #e8e8f0;
+      --queen: #c9a227;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Roboto Mono', monospace;
+      background: var(--bg);
+      color: var(--highlight);
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    /* Glassmorphism */
+    .glass {
+      background: rgba(20, 20, 28, 0.7);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(201, 162, 39, 0.1);
+    }
+
+    .glass-card {
+      background: rgba(20, 20, 28, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* Gradient text */
+    .gradient-text {
+      background: linear-gradient(135deg, #c9a227 0%, #f4d03f 40%, #8b5cf6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Crown glow */
+    .crown-glow {
+      filter: drop-shadow(0 0 20px rgba(201, 162, 39, 0.5));
+    }
+
+    /* Button styles */
+    .btn-primary {
+      background: linear-gradient(135deg, #c9a227 0%, #d4af37 100%);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 40px rgba(201, 162, 39, 0.4);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid rgba(201, 162, 39, 0.3);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      background: rgba(201, 162, 39, 0.1);
+    }
+
+    /* Particle canvas */
+    #particles {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    /* Hero gradient orbs */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(100px);
+      opacity: 0.3;
+      animation: float 25s ease-in-out infinite;
+    }
+
+    .orb-1 {
+      width: 700px;
+      height: 700px;
+      background: radial-gradient(circle, #c9a227 0%, transparent 70%);
+      top: -300px;
+      right: -200px;
+      animation-delay: 0s;
+    }
+
+    .orb-2 {
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, #8b5cf6 0%, transparent 70%);
+      bottom: -200px;
+      left: -150px;
+      animation-delay: -8s;
+    }
+
+    .orb-3 {
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, #c9a227 0%, transparent 70%);
+      top: 40%;
+      left: 30%;
+      animation-delay: -16s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      25% { transform: translate(40px, -40px) scale(1.05); }
+      50% { transform: translate(-30px, 30px) scale(0.95); }
+      75% { transform: translate(30px, 40px) scale(1.02); }
+    }
+
+    /* Card hover effects */
+    .card-hover {
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .card-hover:hover {
+      transform: translateY(-8px);
+      border-color: rgba(201, 162, 39, 0.4);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 50px rgba(201, 162, 39, 0.15);
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Modal styles */
+    .modal-overlay {
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--muted);
+    }
+
+    /* Category icon animation */
+    .category-icon {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .category-card:hover .category-icon {
+      transform: scale(1.1) rotate(5deg);
+    }
+
+    /* Search results */
+    .search-results {
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    /* Compare table */
+    .compare-table td, .compare-table th {
+      padding: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Favorite heart animation */
+    .heart-btn {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .heart-btn.active svg {
+      fill: #c9a227;
+      stroke: #c9a227;
+    }
+
+    .heart-btn:hover {
+      transform: scale(1.2);
+    }
+
+    /* Navigation scroll effect */
+    .nav-scrolled {
+      background: rgba(8, 8, 12, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(201, 162, 39, 0.1);
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* Mobile menu */
+    .mobile-menu {
+      transform: translateX(100%);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .mobile-menu.active {
+      transform: translateX(0);
+    }
+
+    /* Logo crown animation */
+    @keyframes crownPulse {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(201, 162, 39, 0.5)); }
+      50% { filter: drop-shadow(0 0 16px rgba(201, 162, 39, 0.8)); }
+    }
+
+    .crown-animate {
+      animation: crownPulse 3s ease-in-out infinite;
+    }
+
+    /* Queen card special */
+    .queen-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .queen-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #c9a227, transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .queen-card:hover::before {
+      opacity: 1;
+    }
+
+    /* Input focus */
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.1);
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        <!-- Logo -->
+        <a href="#" class="flex items-center gap-3">
+          <div class="relative">
+            <!-- Crown Logo SVG -->
+            <svg class="w-12 h-12 crown-animate" viewBox="0 0 60 60" fill="none">
+              <!-- Crown base -->
+              <path d="M10 40 L15 22 L25 30 L30 18 L35 30 L45 22 L50 40 Z" fill="url(#crownGradient)" stroke="#c9a227" stroke-width="1.5"/>
+              <!-- Crown jewels -->
+              <circle cx="30" cy="24" r="3" fill="#8b5cf6"/>
+              <circle cx="18" cy="28" r="2" fill="#c9a227"/>
+              <circle cx="42" cy="28" r="2" fill="#c9a227"/>
+              <!-- Crown band -->
+              <rect x="10" y="40" width="40" height="6" rx="2" fill="#c9a227"/>
+              <defs>
+                <linearGradient id="crownGradient" x1="10" y1="18" x2="50" y2="46" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#f4d03f"/>
+                  <stop offset="100%" stop-color="#c9a227"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-display font-bold text-xl text-highlight tracking-wide">QUEEN SETH</span>
+            <span class="text-xs text-muted tracking-widest">AI HUB</span>
+          </div>
+        </a>
+
+        <!-- Desktop Nav -->
+        <div class="hidden md:flex items-center gap-8">
+          <a href="#categories" class="text-muted hover:text-highlight transition-colors text-sm tracking-wide">АНГИЛАЛ</a>
+          <a href="#tools" class="text-muted hover:text-highlight transition-colors text-sm tracking-wide">ХЭРЭГСЛҮҮД</a>
+          <a href="#compare" class="text-muted hover:text-highlight transition-colors text-sm tracking-wide">ХАРЬЦУУЛАХ</a>
+          <a href="#how-it-works" class="text-muted hover:text-highlight transition-colors text-sm tracking-wide">ХЭРХЭН АЖИЛЛАДАГ</a>
+        </div>
+
+        <!-- Search & Auth -->
+        <div class="hidden md:flex items-center gap-4">
+          <button onclick="openSearch()" class="p-2 text-muted hover:text-queen transition-colors" aria-label="Хайх">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="M21 21l-4.35-4.35"/>
+            </svg>
+          </button>
+          <button onclick="openFavorites()" class="p-2 text-muted hover:text-queen transition-colors relative" aria-label="Дуртай">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+            </svg>
+            <span id="favCount" class="absolute -top-1 -right-1 w-4 h-4 bg-queen text-bg text-xs rounded-full flex items-center justify-center hidden">0</span>
+          </button>
+          <button onclick="openLogin()" class="btn-secondary px-5 py-2.5 rounded-xl font-medium text-highlight text-sm">НЭВТРЭХ</button>
+          <button onclick="openLogin()" class="btn-primary px-5 py-2.5 rounded-xl font-medium text-bg text-sm">ЭХЛЭХ</button>
+        </div>
+
+        <!-- Mobile menu button -->
+        <button onclick="toggleMobileMenu()" class="md:hidden p-2 text-muted" aria-label="Цэс">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 12h18M3 6h18M3 18h18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div id="mobileMenu" class="mobile-menu fixed inset-y-0 right-0 w-80 bg-surface z-50 p-6 md:hidden border-l border-border">
+    <div class="flex justify-between items-center mb-8">
+      <span class="font-display font-bold text-xl text-queen">ЦЭС</span>
+      <button onclick="toggleMobileMenu()" class="p-2 text-muted" aria-label="Хаах">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div class="flex flex-col gap-4">
+      <a href="#categories" onclick="toggleMobileMenu()" class="py-3 text-highlight border-b border-border text-sm tracking-wide">АНГИЛАЛ</a>
+      <a href="#tools" onclick="toggleMobileMenu()" class="py-3 text-highlight border-b border-border text-sm tracking-wide">ХЭРЭГСЛҮҮД</a>
+      <a href="#compare" onclick="toggleMobileMenu()" class="py-3 text-highlight border-b border-border text-sm tracking-wide">ХАРЬЦУУЛАХ</a>
+      <a href="#how-it-works" onclick="toggleMobileMenu()" class="py-3 text-highlight border-b border-border text-sm tracking-wide">ХЭРХЭН АЖИЛЛАДАГ</a>
+      <div class="flex gap-3 mt-4">
+        <button onclick="openLogin(); toggleMobileMenu();" class="flex-1 btn-secondary px-5 py-3 rounded-xl font-medium text-highlight text-sm">НЭВТРЭХ</button>
+        <button onclick="openLogin(); toggleMobileMenu();" class="flex-1 btn-primary px-5 py-3 rounded-xl font-medium text-bg text-sm">ЭХЛЭХ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hero Section -->
+  <section class="relative min-h-screen flex items-center justify-center overflow-hidden">
+    <!-- Background orbs -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    
+    <!-- Particles -->
+    <canvas id="particles"></canvas>
+
+    <!-- Grid pattern -->
+    <div class="absolute inset-0 opacity-[0.03]" style="background-image: linear-gradient(rgba(201, 162, 39, 0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(201, 162, 39, 0.3) 1px, transparent 1px); background-size: 60px 60px;"></div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center pt-20">
+      <div class="reveal">
+        <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-queen text-sm font-medium mb-6">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2L9 9H2l6 4.5L5.5 22 12 17l6.5 5L16 13.5 22 9h-7z"/>
+          </svg>
+          500+ AI Хэрэгсэл Цуглуулсан
+        </span>
+      </div>
+      
+      <h1 class="reveal font-display font-bold text-5xl sm:text-6xl lg:text-8xl leading-tight mb-6" style="transition-delay: 0.1s;">
+        Бүх AI.<br>
+        <span class="gradient-text">Нэг Газар.</span>
+      </h1>
+      
+      <p class="reveal text-xl sm:text-2xl text-muted max-w-2xl mx-auto mb-10" style="transition-delay: 0.2s;">
+        Дэлхийн хамгийн хүчирхэг AI хэрэгслүүдийг нэг дороос илрүүл, харьцуул, ашигла.
+      </p>
+      
+      <div class="reveal flex flex-col sm:flex-row items-center justify-center gap-4" style="transition-delay: 0.3s;">
+        <button onclick="document.getElementById('tools').scrollIntoView({behavior: 'smooth'})" class="btn-primary px-8 py-4 rounded-2xl font-display font-semibold text-bg text-lg tracking-wide">
+          AI Хэрэгслүүд Үзэх
+        </button>
+        <button onclick="openLogin()" class="btn-secondary px-8 py-4 rounded-2xl font-display font-semibold text-highlight text-lg tracking-wide">
+          Үнэгүй Эхлэх
+        </button>
+      </div>
+
+      <!-- Stats -->
+      <div class="reveal grid grid-cols-3 gap-8 mt-20 max-w-3xl mx-auto" style="transition-delay: 0.4s;">
+        <div class="text-center">
+          <div class="font-display font-bold text-3xl sm:text-4xl text-queen">500+</div>
+          <div class="text-muted text-sm mt-1">AI Хэрэгсэл</div>
+        </div>
+        <div class="text-center">
+          <div class="font-display font-bold text-3xl sm:text-4xl text-queen">50М+</div>
+          <div class="text-muted text-sm mt-1">Хэрэглэгч</div>
+        </div>
+        <div class="text-center">
+          <div class="font-display font-bold text-3xl sm:text-4xl text-queen">99.9%</div>
+          <div class="text-muted text-sm mt-1">Ажиллах Хугацаа</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scroll indicator -->
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
+      <svg class="w-6 h-6 text-queen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 5v14M19 12l-7 7-7-7"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- Categories Section -->
+  <section id="categories" class="py-24 relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16">
+        <h2 class="reveal font-display font-bold text-4xl sm:text-5xl text-highlight mb-4">
+          Ангиллаар Үзэх
+        </h2>
+        <p class="reveal text-muted text-lg max-w-2xl mx-auto">
+          Өөрийн хэрэгцээнд нийцсэн AI хэрэгслийг олоорой
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 lg:gap-6">
+        <!-- Text AI -->
+        <div class="reveal category-card glass-card rounded-2xl p-6 cursor-pointer card-hover queen-card" onclick="filterByCategory('text')" style="transition-delay: 0.1s;">
+          <div class="category-icon w-14 h-14 rounded-xl bg-gradient-to-br from-queen/20 to-queen/5 flex items-center justify-center mb-4">
+            <svg class="w-7 h-7 text-queen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <path d="M14 2v6h6"/>
+              <path d="M16 13H8M16 17H8M10 9H8"/>
+            </svg>
+          </div>
+          <h3 class="font-display font-semibold text-highlight mb-1">Текст AI</h3>
+          <p class="text-muted text-sm">ChatGPT, Claude</p>
+        </div>
+
+        <!-- Image AI -->
+        <div class="reveal category-card glass-card rounded-2xl p-6 cursor-pointer card-hover queen-card" onclick="filterByCategory('image')" style="transition-delay: 0.15s;">
+          <div class="category-icon w-14 h-14 rounded-xl bg-gradient-to-br from-purple-500/20 to-purple-500/5 flex items-center justify-center mb-4">
+            <svg class="w-7 h-7 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <path d="M21 15l-5-5L5 21"/>
+            </svg>
+          </div>
+          <h3 class="font-display font-semibold text-highlight mb-1">Зураг AI</h3>
+          <p class="text-muted text-sm">Midjourney, DALL-E</p>
+        </div>
+
+        <!-- Video AI -->
+        <div class="reveal category-card glass-card rounded-2xl p-6 cursor-pointer card-hover queen-card" onclick="filterByCategory('video')" style="transition-delay: 0.2s;">
+          <div class="category-icon w-14 h-14 rounded-xl bg-gradient-to-br from-rose-500/20 to-rose-500/5 flex items-center justify-center mb-4">
+            <svg class="w-7 h-7 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="23 7 16 12 23 17 23 7"/>
+              <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+            </svg>
+          </div>
+          <h3 class="font-display font-semibold text-highlight mb-1">Видео AI</h3>
+          <p class="text-muted text-sm">Runway, Sora</p>
+        </div>
+
+        <!-- Coding AI -->
+        <div class="reveal category-card glass-card rounded-2xl p-6 cursor-pointer card-hover queen-card" onclick="filterByCategory('coding')" style="transition-delay: 0.25s;">
+          <div class="category-icon w-14 h-14 rounded-xl bg-gradient-to-br from-blue-500/20 to-blue-500/5 flex items-center justify-center mb-4">
+            <svg class="w-7 h-7 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="16 18 22 12 16 6"/>
+              <polyline points="8 6 2 12 8 18"/>
+            </svg>
+          </div>
+          <h3 class="font-display font-semibold text-highlight mb-1">Код AI</h3>
+          <p class="text-muted text-sm">Copilot, Cursor</p>
+        </div>
+
+        <!-- Voice AI -->
+        <div class="reveal category-card glass-card rounded-2xl p-6 cursor-pointer card-hover queen-card" onclick="filterByCategory('voice')" style="transition-delay: 0.3s;">
+          <div class="category-icon w-14 h-14 rounded-xl bg-gradient-to-br from-emerald-500/20 to-emerald-500/5 flex items-center justify-center mb-4">
+            <svg class="w-7 h-7 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" y1="19" x2="12" y2="23"/>
+              <line x1="8" y1="23" x2="16" y2="23"/>
+            </svg>
+          </div>
+          <h3 class="font-display font-semibold text-highlight mb-1">Дуу AI</h3>
+          <p class="text-muted text-sm">ElevenLabs</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Smart Recommendation Section -->
+  <section class="py-24 relative">
+    <div class="absolute inset-0 bg-gradient-to-b from-transparent via-queen/5 to-transparent"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+      <div class="text-center mb-16">
+        <h2 class="reveal font-display font-bold text-4xl sm:text-5xl text-highlight mb-4">
+          Ямар AI Ашиглах Вэ?
+        </h2>
+        <p class="reveal text-muted text-lg max-w-2xl mx-auto">
+          Юу хийхээ хэлээрэй, бид танд тохирох AI-г санал болгоё
+        </p>
+      </div>
+
+      <div class="reveal grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+        <!-- Write -->
+        <button onclick="showRecommendation('text')" class="group glass-card rounded-2xl p-8 text-left card-hover transition-all queen-card">
+          <div class="w-12 h-12 rounded-xl bg-queen/10 flex items-center justify-center mb-4 group-hover:bg-queen/20 transition-colors">
+            <svg class="w-6 h-6 text-queen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 19l7-7 3 3-7 7-3-3z"/>
+              <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
+              <path d="M2 2l7.586 7.586"/>
+              <circle cx="11" cy="11" r="2"/>
+            </svg>
+          </div>
+          <h3 class="font-display font-semibold text-xl text-highlight mb-2">Бичмээр байна</h3>
+          <p class="text-muted text-sm">Нийтлэл, имэйл, контент, өгүүлэл</p>
+          <div class="mt-4 text-queen text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity">
+            Санал авах
+          </div>
+        </button>
+
+        <!-- Create Images -->
+        <button onclick="showRecommendation('image')" class="group glass-card rounded-2xl p-8 text-left card-hover transition-all queen-card">
+          <div class="w-12 h-12 rounded-xl bg-purple-500/10 flex items-center justify-center mb-4 group-hover:bg-purple-500/20 transition-colors">
+            <svg class="w-6 h-6 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <path d="M21 15l-5-5L5 21"/>
+            </svg>
+          </div>
+          <h3 class="font-display font-semibold text-xl text-highlight mb-2">Зураг хиймээр байна</h3>
+          <p class="text-muted text-sm">Урлаг, дизайн, гэрэл зураг</p>
+          <div class="mt-4 text-purple-400 text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity">
+            Санал авах
+          </div>
+        </button>
+
+        <!-- Code -->
+        <button onclick="showRecommendation('coding')" class="group glass-card rounded-2xl p-8 text-left card-hover transition-all queen-card">
+          <div class="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center mb-4 group-hover:bg-blue-500/20 transition-colors">
+            <svg class="w-6 h-6 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="16 18 22 12 16 6"/>
+              <polyline points="8 6 2 12 8 18"/>
+            </svg>
+          </div>
+          <h3 class="font-display font-semibold text-xl text-highlight mb-2">Код бичмээр байна</h3>
+          <p class="text-muted text-sm">Апп, вэбсайт, скрипт</p>
+          <div class="mt-4 text-blue-400 text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity">
+            Санал авах
+          </div>
+        </button>
+      </div>
+
+      <!-- Recommendation Result -->
+      <div id="recommendationResult" class="hidden mt-12 max-w-2xl mx-auto">
+        <div class="glass-card rounded-2xl p-8 border border-queen/20">
+          <div class="flex items-center gap-4 mb-6">
+            <div id="recIcon" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-queen/20 to-accentAlt/20 flex items-center justify-center">
+              <!-- Icon inserted by JS -->
+            </div>
+            <div>
+              <h3 id="recTitle" class="font-display font-bold text-2xl text-highlight"></h3>
+              <p id="recSubtitle" class="text-muted"></p>
+            </div>
+          </div>
+          <p id="recDescription" class="text-muted mb-6"></p>
+          <div class="flex flex-wrap gap-2 mb-6" id="recTags"></div>
+          <button onclick="scrollToTools()" class="btn-primary px-6 py-3 rounded-xl font-medium text-bg">
+            Бүх Хэрэгслүүд Үзэх
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured AI Tools -->
+  <section id="tools" class="py-24 relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-12">
+        <div>
+          <h2 class="reveal font-display font-bold text-4xl sm:text-5xl text-highlight mb-4">
+            Онцлой AI Хэрэгслүүд
+          </h2>
+          <p class="reveal text-muted text-lg">
+            Сая сая хэрэглэгчдийн итгэлийг олсон шилдэг хэрэгслүүд
+          </p>
+        </div>
+        <div class="reveal flex gap-2 mt-6 md:mt-0 flex-wrap" id="filterTabs">
+          <button class="filter-tab active px-4 py-2 rounded-xl text-sm font-medium bg-queen/10 text-queen border border-queen/30" data-filter="all">Бүгд</button>
+          <button class="filter-tab px-4 py-2 rounded-xl text-sm font-medium text-muted hover:text-highlight transition-colors border border-transparent" data-filter="text">Текст</button>
+          <button class="filter-tab px-4 py-2 rounded-xl text-sm font-medium text-muted hover:text-highlight transition-colors border border-transparent" data-filter="image">Зураг</button>
+          <button class="filter-tab px-4 py-2 rounded-xl text-sm font-medium text-muted hover:text-highlight transition-colors border border-transparent" data-filter="video">Видео</button>
+          <button class="filter-tab px-4 py-2 rounded-xl text-sm font-medium text-muted hover:text-highlight transition-colors border border-transparent" data-filter="coding">Код</button>
+        </div>
+      </div>
+
+      <div id="toolsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Tools inserted by JS -->
+      </div>
+
+      <div class="text-center mt-12">
+        <button onclick="loadMoreTools()" class="btn-secondary px-8 py-4 rounded-2xl font-display font-medium text-highlight tracking-wide">
+          Илүү Хэрэгсэл Ачаалах
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Compare Section -->
+  <section id="compare" class="py-24 relative">
+    <div class="absolute inset-0 bg-gradient-to-b from-transparent via-accentAlt/5 to-transparent"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+      <div class="text-center mb-16">
+        <h2 class="reveal font-display font-bold text-4xl sm:text-5xl text-highlight mb-4">
+          AI Хэрэгслүүд Харьцуулах
+        </h2>
+        <p class="reveal text-muted text-lg max-w-2xl mx-auto">
+          Хоёр хэрэгслийн боломжуудыг зэрэгцүүлж харьцуул
+        </p>
+      </div>
+
+      <div class="reveal glass-card rounded-2xl p-6 lg:p-8 border border-queen/10">
+        <div class="flex flex-col lg:flex-row gap-6 mb-8">
+          <div class="flex-1">
+            <label class="text-sm text-muted mb-2 block">Эхний хэрэгсэл сонгох</label>
+            <select id="compareTool1" class="w-full bg-surface border border-border rounded-xl px-4 py-3 text-highlight focus:outline-none focus:border-queen transition-colors" onchange="updateComparison()">
+              <option value="">Хэрэгсэл сонгоох...</option>
+            </select>
+          </div>
+          <div class="flex items-end justify-center">
+            <span class="text-queen text-2xl font-display font-bold">VS</span>
+          </div>
+          <div class="flex-1">
+            <label class="text-sm text-muted mb-2 block">Хоёр дахь хэрэгсэл сонгох</label>
+            <select id="compareTool2" class="w-full bg-surface border border-border rounded-xl px-4 py-3 text-highlight focus:outline-none focus:border-queen transition-colors" onchange="updateComparison()">
+              <option value="">Хэрэгсэл сонгоох...</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="comparisonTable" class="hidden overflow-x-auto">
+          <table class="compare-table w-full">
+            <thead>
+              <tr class="text-left">
+                <th class="text-muted font-medium">Боломж</th>
+                <th id="compareName1" class="text-highlight font-semibold"></th>
+                <th id="compareName2" class="text-highlight font-semibold"></th>
+              </tr>
+            </thead>
+            <tbody id="comparisonBody">
+              <!-- Comparison rows inserted by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <div id="comparisonEmpty" class="text-center py-12 text-muted">
+          <svg class="w-16 h-16 mx-auto mb-4 opacity-30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+            <path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2v-4M9 21H5a2 2 0 0 1-2-2v-4m0-6v6"/>
+          </svg>
+          <p>Харьцуулахын тулд дээрээс хоёр хэрэгсэл сонгоно уу</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Advantages Section -->
+  <section class="py-24 relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16">
+        <h2 class="reveal font-display font-bold text-4xl sm:text-5xl text-highlight mb-4">
+          Яагаад Queen Seth Сонгох Вэ?
+        </h2>
+        <p class="reveal text-muted text-lg max-w-2xl mx-auto">
+          AI-ийн хүчийг ашиглахад шаардлагатай бүх зүйл
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Save Time -->
+        <div class="reveal glass-card rounded-2xl p-8 card-hover queen-card">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-queen/20 to-queen/5 flex items-center justify-center mb-6">
+            <svg class="w-7 h-7 text-queen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+          </div>
+          <h3 class="font-display font-semibold text-xl text-highlight mb-2">Цуг Хэмнэх</h3>
+          <p class="text-muted text-sm leading-relaxed">
+            Хэдэн цаг хайсны оронд хэдхэн секундэд тохирох AI олно
+          </p>
+        </div>
+
+        <!-- Boost Productivity -->
+        <div class="reveal glass-card rounded-2xl p-8 card-hover queen-card" style="transition-delay: 0.1s;">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-500/20 to-purple-500/5 flex items-center justify-center mb-6">
+            <svg class="w-7 h-7 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+            </svg>
+          </div>
+          <h3 class="font-display font-semibold text-xl text-highlight mb-2">Бүтээмж Нэмэх</h3>
+          <p class="text-muted text-sm leading-relaxed">
+            AI-ээр дэмжигдсэн ажлын урсгалаар 10 дахин үр дүнтэй
+          </p>
+        </div>
+
+        <!-- All-in-One -->
+        <div class="reveal glass-card rounded-2xl p-8 card-hover queen-card" style="transition-delay: 0.2s;">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500/20 to-blue-500/5 flex items-center justify-center mb-6">
+            <svg class="w-7 h-7 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7"/>
+              <rect x="14" y="3" width="7" height="7"/>
+              <rect x="14" y="14" width="7" height="7"/>
+              <rect x="3" y="14" width="7" height="7"/>
+            </svg>
+          </div>
+          <h3 class="font-display font-semibold text-xl text-highlight mb-2">Нэг Платформ</h3>
+          <p class="text-muted text-sm leading-relaxed">
+            500+ AI хэрэгсэл нэг нэгдсэн самбараас
+          </p>
+        </div>
+
+        <!-- Easy to Use -->
+        <div class="reveal glass-card rounded-2xl p-8 card-hover queen-card" style="transition-delay: 0.3s;">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-500/20 to-rose-500/5 flex items-center justify-center mb-6">
+            <svg class="w-7 h-7 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+              <path d="M2 17l10 5 10-5"/>
+              <path d="M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <h3 class="font-display font-semibold text-xl text-highlight mb-2">Ашиглахад Амар</h3>
+          <p class="text-muted text-sm leading-relaxed">
+            Техникийн мэдлэг шаардлагагүй. Хүн бүрт ойлгомжтой
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section id="how-it-works" class="py-24 relative">
+    <div class="absolute inset-0 bg-gradient-to-b from-transparent via-queen/5 to-transparent"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+      <div class="text-center mb-16">
+        <h2 class="reveal font-display font-bold text-4xl sm:text-5xl text-highlight mb-4">
+          Хэрхэн Ажилладаг Вэ?
+        </h2>
+        <p class="reveal text-muted text-lg max-w-2xl mx-auto">
+          Гурван энгийн алхамаар эхлээрэй
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+        <!-- Step 1 -->
+        <div class="reveal text-center">
+          <div class="w-20 h-20 rounded-full bg-gradient-to-br from-queen/20 to-queen/5 border border-queen/30 flex items-center justify-center mx-auto mb-6 relative">
+            <span class="font-display font-bold text-2xl text-queen">1</span>
+            <div class="hidden md:block absolute left-full top-1/2 w-full h-px bg-gradient-to-r from-queen/30 to-transparent"></div>
+          </div>
+          <h3 class="font-display font-semibold text-xl text-highlight mb-2">Даалгавар Сонгох</h3>
+          <p class="text-muted text-sm">
+            Юу хийхээ надад хэл
+          </p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="reveal text-center" style="transition-delay: 0.15s;">
+          <div class="w-20 h-20 rounded-full bg-gradient-to-br from-purple-500/20 to-purple-500/5 border border-purple-500/30 flex items-center justify-center mx-auto mb-6 relative">
+            <span class="font-display font-bold text-2xl text-purple-400">2</span>
+            <div class="hidden md:block absolute left-full top-1/2 w-full h-px bg-gradient-to-r from-purple-500/30 to-transparent"></div>
+          </div>
+          <h3 class="font-display font-semibold text-xl text-highlight mb-2">AI Сонгох</h3>
+          <p class="text-muted text-sm">
+            Санал болгосон хэрэгслүүдээс сонгох
+          </p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="reveal text-center" style="transition-delay: 0.3s;">
+          <div class="w-20 h-20 rounded-full bg-gradient-to-br from-blue-500/20 to-blue-500/5 border border-blue-500/30 flex items-center justify-center mx-auto mb-6">
+            <span class="font-display font-bold text-2xl text-blue-400">3</span>
+          </div>
+          <h3 class="font-display font-semibold text-xl text-highlight mb-2">Шууд Эхлэх</h3>
+          <p class="text-muted text-sm">
+            Хэдхэн секундэд ашиглаж эхлэх
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="py-24 relative overflow-hidden">
+    <div class="absolute inset-0">
+      <div class="absolute inset-0 bg-gradient-to-r from-queen/10 via-accentAlt/10 to-queen/10"></div>
+    </div>
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative text-center">
+      <h2 class="reveal font-display font-bold text-4xl sm:text-5xl lg:text-6xl text-highlight mb-6">
+        Ажлын Урслаа Хурдасгахад Бэлэн Үү?
+      </h2>
+      <p class="reveal text-muted text-xl mb-10">
+        50 саяас илүү хэрэглэгч AI-ийн хүчийг ашиглаж байна
+      </p>
+      <div class="reveal flex flex-col sm:flex-row items-center justify-center gap-4">
+        <button onclick="openLogin()" class="btn-primary px-10 py-4 rounded-2xl font-display font-semibold text-bg text-lg tracking-wide">
+          Үнэгүй Эхлэх
+        </button>
+        <button onclick="document.getElementById('tools').scrollIntoView({behavior: 'smooth'})" class="btn-secondary px-10 py-4 rounded-2xl font-display font-semibold text-highlight text-lg tracking-wide">
+          Хэрэгслүүд Үзэх
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="py-16 border-t border-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
+        <div class="col-span-2 md:col-span-1">
+          <div class="flex items-center gap-3 mb-4">
+            <svg class="w-10 h-10 crown-animate" viewBox="0 0 60 60" fill="none">
+              <path d="M10 40 L15 22 L25 30 L30 18 L35 30 L45 22 L50 40 Z" fill="url(#crownGradientFooter)" stroke="#c9a227" stroke-width="1.5"/>
+              <circle cx="30" cy="24" r="3" fill="#8b5cf6"/>
+              <circle cx="18" cy="28" r="2" fill="#c9a227"/>
+              <circle cx="42" cy="28" r="2" fill="#c9a227"/>
+              <rect x="10" y="40" width="40" height="6" rx="2" fill="#c9a227"/>
+              <defs>
+                <linearGradient id="crownGradientFooter" x1="10" y1="18" x2="50" y2="46" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#f4d03f"/>
+                  <stop offset="100%" stop-color="#c9a227"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <span class="font-display font-bold text-lg text-highlight">QUEEN SETH</span>
+          </div>
+          <p class="text-muted text-sm">
+            Бүх AI. Нэг Газар. AI хэрэгслүүдийг илрүүлэх, ашиглах цогц платформ.
+          </p>
+        </div>
+        <div>
+          <h4 class="font-display font-semibold text-highlight mb-4">Бүтээгдэхүүн</h4>
+          <ul class="space-y-2 text-sm text-muted">
+            <li><a href="#" class="hover:text-queen transition-colors">Боломжууд</a></li>
+            <li><a href="#" class="hover:text-queen transition-colors">Ангиллууд</a></li>
+            <li><a href="#" class="hover:text-queen transition-colors">Харьцуулалт</a></li>
+            <li><a href="#" class="hover:text-queen transition-colors">Үнийн санал</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-display font-semibold text-highlight mb-4">Компани</h4>
+          <ul class="space-y-2 text-sm text-muted">
+            <li><a href="#" class="hover:text-queen transition-colors">Бидний тухай</a></li>
+            <li><a href="#" class="hover:text-queen transition-colors">Блог</a></li>
+            <li><a href="#" class="hover:text-queen transition-colors">Ажлын байр</a></li>
+            <li><a href="#" class="hover:text-queen transition-colors">Хэвлэл</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-display font-semibold text-highlight mb-4">Хууль</h4>
+          <ul class="space-y-2 text-sm text-muted">
+            <li><a href="#" class="hover:text-queen transition-colors">Нууцлал</a></li>
+            <li><a href="#" class="hover:text-queen transition-colors">Нөхцөл</a></li>
+            <li><a href="#" class="hover:text-queen transition-colors">Аюулгүй байдал</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="flex flex-col md:flex-row items-center justify-between pt-8 border-t border-border">
+        <p class="text-muted text-sm mb-4 md:mb-0">
+          2025 Queen Seth. Бүх эрх хуулиар хамгаалагдсан.
+        </p>
+        <div class="flex items-center gap-4">
+          <a href="#" class="w-10 h-10 rounded-xl bg-surface border border-border flex items-center justify-center text-muted hover:text-queen hover:border-queen/30 transition-all" aria-label="Twitter">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+            </svg>
+          </a>
+          <a href="#" class="w-10 h-10 rounded-xl bg-surface border border-border flex items-center justify-center text-muted hover:text-queen hover:border-queen/30 transition-all" aria-label="LinkedIn">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+            </svg>
+          </a>
+          <a href="#" class="w-10 h-10 rounded-xl bg-surface border border-border flex items-center justify-center text-muted hover:text-queen hover:border-queen/30 transition-all" aria-label="GitHub">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Search Modal -->
+  <div id="searchModal" class="fixed inset-0 z-50 hidden">
+    <div class="modal-overlay absolute inset-0" onclick="closeSearch()"></div>
+    <div class="relative z-10 max-w-2xl mx-auto mt-24 px-4">
+      <div class="glass-card rounded-2xl p-6 border border-queen/20">
+        <div class="flex items-center gap-4 mb-4">
+          <svg class="w-5 h-5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="M21 21l-4.35-4.35"/>
+          </svg>
+          <input id="searchInput" type="text" placeholder="AI хэрэгсэл хайх..." class="flex-1 bg-transparent text-highlight text-lg focus:outline-none" oninput="handleSearch(this.value)">
+          <button onclick="closeSearch()" class="p-2 text-muted hover:text-highlight">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 6L6 18M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+        <div id="searchResults" class="search-results">
+          <!-- Search results inserted by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Login Modal -->
+  <div id="loginModal" class="fixed inset-0 z-50 hidden">
+    <div class="modal-overlay absolute inset-0" onclick="closeLogin()"></div>
+    <div class="relative z-10 max-w-md mx-auto mt-24 px-4">
+      <div class="glass-card rounded-2xl p-8 border border-queen/20">
+        <div class="text-center mb-8">
+          <svg class="w-16 h-16 mx-auto mb-4 crown-animate" viewBox="0 0 60 60" fill="none">
+            <path d="M10 40 L15 22 L25 30 L30 18 L35 30 L45 22 L50 40 Z" fill="url(#crownGradientLogin)" stroke="#c9a227" stroke-width="1.5"/>
+            <circle cx="30" cy="24" r="3" fill="#8b5cf6"/>
+            <rect x="10" y="40" width="40" height="6" rx="2" fill="#c9a227"/>
+            <defs>
+              <linearGradient id="crownGradientLogin" x1="10" y1="18" x2="50" y2="46" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f4d03f"/>
+                <stop offset="100%" stop-color="#c9a227"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <h3 class="font-display font-bold text-2xl text-highlight">Тавтай морилно уу</h3>
+          <p class="text-muted text-sm mt-2">Queen Seth-д нэвтрэх</p>
+        </div>
+        
+        <div id="loginForm">
+          <div class="mb-4">
+            <label class="text-sm text-muted mb-2 block">Имэйл</label>
+            <input type="email" placeholder="example@email.com" class="w-full bg-surface border border-border rounded-xl px-4 py-3 text-highlight placeholder-muted/50 transition-all">
+          </div>
+          <div class="mb-6">
+            <label class="text-sm text-muted mb-2 block">Нууц үг</label>
+            <input type="password" placeholder="••••••••" class="w-full bg-surface border border-border rounded-xl px-4 py-3 text-highlight placeholder-muted/50 transition-all">
+          </div>
+          <button onclick="handleLogin()" class="w-full btn-primary px-6 py-3 rounded-xl font-medium text-bg mb-4">
+            Нэвтрэх
+          </button>
+          <p class="text-center text-muted text-sm">
+            Бүртгэлгүй юу? <button onclick="showRegister()" class="text-queen hover:underline">Бүртгүүлэх</button>
+          </p>
+        </div>
+
+        <div id="registerForm" class="hidden">
+          <div class="mb-4">
+            <label class="text-sm text-muted mb-2 block">Нэр</label>
+            <input type="text" placeholder="Таны нэр" class="w-full bg-surface border border-border rounded-xl px-4 py-3 text-highlight placeholder-muted/50 transition-all">
+          </div>
+          <div class="mb-4">
+            <label class="text-sm text-muted mb-2 block">Имэйл</label>
+            <input type="email" placeholder="example@email.com" class="w-full bg-surface border border-border rounded-xl px-4 py-3 text-highlight placeholder-muted/50 transition-all">
+          </div>
+          <div class="mb-6">
+            <label class="text-sm text-muted mb-2 block">Нууц үг</label>
+            <input type="password" placeholder="••••••••" class="w-full bg-surface border border-border rounded-xl px-4 py-3 text-highlight placeholder-muted/50 transition-all">
+          </div>
+          <button onclick="handleRegister()" class="w-full btn-primary px-6 py-3 rounded-xl font-medium text-bg mb-4">
+            Бүртгүүлэх
+          </button>
+          <p class="text-center text-muted text-sm">
+            Бүртгэлтэй юу? <button onclick="showLogin()" class="text-queen hover:underline">Нэвтрэх</button>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Favorites Modal -->
+  <div id="favoritesModal" class="fixed inset-0 z-50 hidden">
+    <div class="modal-overlay absolute inset-0" onclick="closeFavorites()"></div>
+    <div class="relative z-10 max-w-2xl mx-auto mt-24 px-4">
+      <div class="glass-card rounded-2xl p-6 border border-queen/20">
+        <div class="flex items-center justify-between mb-6">
+          <h3 class="font-display font-bold text-xl text-highlight">Дуртай AI Хэрэгслүүд</h3>
+          <button onclick="closeFavorites()" class="p-2 text-muted hover:text-highlight">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 6L6 18M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+        <div id="favoritesList" class="space-y-4 max-h-96 overflow-y-auto">
+          <!-- Favorites inserted by JS -->
+        </div>
+        <div id="favoritesEmpty" class="text-center py-12 text-muted hidden">
+          <svg class="w-16 h-16 mx-auto mb-4 opacity-30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+          </svg>
+          <p>Дуртай хэрэгсэл байхгүй байна</p>
+          <p class="text-sm mt-1">AI хэрэгслүүд дээр зүрх дарж нэмээрэй</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =====================
+    // DATA
+    // =====================
+    const aiTools = [
+      {
+        id: 1,
+        name: 'ChatGPT',
+        description: 'OpenAI-ийн хамгийн дэвшилтэт хэлний загвар. Бичих, кодлох, шинжилгээ хийхэд төгс.',
+        category: 'text',
+        bestFor: 'Ерөнхий текст, код',
+        icon: 'text',
+        features: {
+          'Хурд': 'Түргэн',
+          'Үнэ': 'Үнэгүй эхлэл',
+          'Хэл': '100+ хэл',
+          'API': 'Тийм',
+          'Мобайл апп': 'Тийм'
+        },
+        popular: true
+      },
+      {
+        id: 2,
+        name: 'Claude',
+        description: 'Anthropic-ийн аюулгүй, тусламжтай AI асистент. Урт контекст, нарийвчлал сайн.',
+        category: 'text',
+        bestFor: 'Урт баримт, шинжилгээ',
+        icon: 'text',
+        features: {
+          'Хурд': 'Дунд зэргийн',
+          'Үнэ': 'Үнэгүй эхлэл',
+          'Хэл': 'Англи голчлон',
+          'API': 'Тийм',
+          'Мобайл апп': 'Үгүй'
+        },
+        popular: true
+      },
+      {
+        id: 3,
+        name: 'Midjourney',
+        description: 'Мэргэжлийн түвшний урлаг, дизайн үүсгэх. Дэлхийн шилдэг зургийн AI.',
+        category: 'image',
+        bestFor: 'Урлаг, концепт арт',
+        icon: 'image',
+        features: {
+          'Чанар': 'Мэргэжлийн',
+          'Үнэ': 'Сард $10-ээс',
+          'Хурд': '~1 минут',
+          'Загвар': 'Олон төрөл',
+          'API': 'Үгүй'
+        },
+        popular: true
+      },
+      {
+        id: 4,
+        name: 'DALL-E 3',
+        description: 'OpenAI-ийн зургийн загвар. Текстэн заавраар нарийн зураг үүсгэнэ.',
+        category: 'image',
+        bestFor: 'Текстээс зураг',
+        icon: 'image',
+        features: {
+          'Чанар': 'Өндөр',
+          'Үнэ': 'Кредитээр',
+          'Хурд': '~30 секунд',
+          'Загвар': 'Бодит, уран',
+          'API': 'Тийм'
+        },
+        popular: false
+      },
+      {
+        id: 5,
+        name: 'Runway',
+        description: 'AI видео боловсруулах платформ. Видео үүсгэх, засах, хувиргах.',
+        category: 'video',
+        bestFor: 'Видео бүтээлт',
+        icon: 'video',
+        features: {
+          'Чанар': '4K боломжтой',
+          'Үнэ': 'Сард $12-ээс',
+          'Урт': '4 секунд хүртэл',
+          'API': 'Тийм',
+          'Мобайл апп': 'Тийм'
+        },
+        popular: true
+      },
+      {
+        id: 6,
+        name: 'Sora',
+        description: 'OpenAI-ийн дараагийн үеийн видео AI. Бодитой видео үүсгэх.',
+        category: 'video',
+        bestFor: 'Урт видео',
+        icon: 'video',
+        features: {
+          'Чанар': 'Дээд зэргийн',
+          'Үнэ': 'Түгээлт хүлээгдэж буй',
+          'Урт': '1 минут хүртэл',
+          'API': 'Түгээгдэхгүй',
+          'Мобайл апп': 'Үгүй'
+        },
+        popular: false
+      },
+      {
+        id: 7,
+        name: 'GitHub Copilot',
+        description: 'AI кодлах асистент. Код бичих, санал болгох, алдаа засах.',
+        category: 'coding',
+        bestFor: 'Кодлох',
+        icon: 'coding',
+        features: {
+          'Хэл': 'Бүх гол хэл',
+          'Үнэ': 'Сард $10',
+          'IDE': 'VS Code, JetBrains',
+          'Офлайн': 'Хязгаарлагдмал',
+          'Ажлын талбар': 'Тийм'
+        },
+        popular: true
+      },
+      {
+        id: 8,
+        name: 'Cursor',
+        description: 'AI-ээр дэмжигдсэн код засварлагч. Код бичих туршлагыг өөрчилнө.',
+        category: 'coding',
+        bestFor: 'AI-тэй кодлох',
+        icon: 'coding',
+        features: {
+          'Хэл': 'Бүх гол хэл',
+          'Үнэ': 'Үнэгүй эхлэл',
+          'IDE': 'Өөрийн гэсэн',
+          'Офлайн': 'Үгүй',
+          'Ажлын талбар': 'Тийм'
+        },
+        popular: false
+      },
+      {
+        id: 9,
+        name: 'ElevenLabs',
+        description: 'AI дуу хоолой үүсгэх. Бодитой, мэдрэмжтэй дуу хоолой.',
+        category: 'voice',
+        bestFor: 'Дуу хоолой',
+        icon: 'voice',
+        features: {
+          'Чанар': 'Бодитой',
+          'Хэл': '29 хэл',
+          'Үнэ': 'Үнэгүй эхлэл',
+          'API': 'Тийм',
+          'Клон': 'Тийм'
+        },
+        popular: true
+      },
+      {
+        id: 10,
+        name: 'Gemini',
+        description: 'Google-ийн олон модality AI. Текст, зураг, видео ойлгох.',
+        category: 'text',
+        bestFor: 'Google интеграци',
+        icon: 'text',
+        features: {
+          'Хурд': 'Түргэн',
+          'Үнэ': 'Үнэгүй эхлэл',
+          'Хэл': '40+ хэл',
+          'API': 'Тийм',
+          'Мобайл апп': 'Тийм'
+        },
+        popular: false
+      },
+      {
+        id: 11,
+        name: 'Stable Diffusion',
+        description: 'Нээлттэй эхийн зургийн AI. Өөрийн компьютерт ажиллуулах боломжтой.',
+        category: 'image',
+        bestFor: 'Нээлттэй эх',
+        icon: 'image',
+        features: {
+          'Чанар': 'Сайн',
+          'Үнэ': 'Үнэгүй',
+          'Хурд': 'Төхөөрөмжөөс хамаарна',
+          'Загвар': 'Custom боломжтой',
+          'API': 'Тийм'
+        },
+        popular: false
+      },
+      {
+        id: 12,
+        name: 'Whisper',
+        description: 'OpenAI-ийн дуу бичлэгийг текст болгон хувиргагч. Өндөр нарийвчлал.',
+        category: 'voice',
+        bestFor: 'Дуугаас текст',
+        icon: 'voice',
+        features: {
+          'Нарийвчлал': 'Өндөр',
+          'Хэл': '99 хэл',
+          'Үнэ': 'Үнэгүй',
+          'API': 'Тийм',
+          'Офлайн': 'Тийм'
+        },
+        popular: false
+      }
+    ];
+
+    const recommendations = {
+      text: {
+        title: 'Текст AI санал болгох',
+        subtitle: 'Бичих, засах, орчуулах',
+        description: 'ChatGPT ба Claude нь текст боловсруулалтад хамгийн тохиромжтой. Нийтлэл, имэйл, контент бичихэд ашиглаарай.',
+        tags: ['ChatGPT', 'Claude', 'Gemini'],
+        icon: `<svg class="w-8 h-8 text-queen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <path d="M14 2v6h6"/>
+          <path d="M16 13H8M16 17H8M10 9H8"/>
+        </svg>`
+      },
+      image: {
+        title: 'Зураг AI санал болгох',
+        subtitle: 'Урлаг, дизайн, гэрэл зураг',
+        description: 'Midjourney ба DALL-E нь зураг үүсгэхэд шилдэг. Концепт арт, маркетинг материал, уран зурагт ашиглаарай.',
+        tags: ['Midjourney', 'DALL-E 3', 'Stable Diffusion'],
+        icon: `<svg class="w-8 h-8 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+          <circle cx="8.5" cy="8.5" r="1.5"/>
+          <path d="M21 15l-5-5L5 21"/>
+        </svg>`
+      },
+      coding: {
+        title: 'Код AI санал болгох',
+        subtitle: 'Програмчлал, дебаг, тайлбар',
+        description: 'GitHub Copilot ба Cursor нь код бичихэд туслах шилдэг хэрэгслүүд. Код санал болгох, алдаа засах, тайлбарлах.',
+        tags: ['GitHub Copilot', 'Cursor', 'ChatGPT'],
+        icon: `<svg class="w-8 h-8 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="16 18 22 12 16 6"/>
+          <polyline points="8 6 2 12 8 18"/>
+        </svg>`
+      }
+    };
+
+    // =====================
+    // STATE
+    // =====================
+    let favorites = JSON.parse(localStorage.getItem('queenSeth_favorites') || '[]');
+    let currentFilter = 'all';
+    let visibleTools = 6;
+
+    // =====================
+    // INITIALIZATION
+    // =====================
+    document.addEventListener('DOMContentLoaded', () => {
+      initParticles();
+      initScrollReveal();
+      initNavigation();
+      renderTools();
+      populateCompareSelects();
+      updateFavoritesCount();
+    });
+
+    // =====================
+    // PARTICLES
+    // =====================
+    function initParticles() {
+      const canvas = document.getElementById('particles');
+      if (!canvas) return;
+      
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+      let animationId = null;
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+
+      function createParticle() {
+        return {
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          size: Math.random() * 2 + 0.5,
+          speedX: (Math.random() - 0.5) * 0.3,
+          speedY: (Math.random() - 0.5) * 0.3,
+          opacity: Math.random() * 0.5 + 0.1,
+          color: Math.random() > 0.7 ? '#c9a227' : '#8b5cf6'
+        };
+      }
+
+      function initParticlesArray() {
+        particles = [];
+        const count = Math.min(80, Math.floor((canvas.width * canvas.height) / 15000));
+        for (let i = 0; i < count; i++) {
+          particles.push(createParticle());
+        }
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        particles.forEach(p => {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = p.opacity;
+          ctx.fill();
+          
+          p.x += p.speedX;
+          p.y += p.speedY;
+          
+          if (p.x < 0 || p.x > canvas.width) p.speedX *= -1;
+          if (p.y < 0 || p.y > canvas.height) p.speedY *= -1;
+        });
+        
+        ctx.globalAlpha = 1;
+        animationId = requestAnimationFrame(animate);
+      }
+
+      // Check for reduced motion preference
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      
+      if (!prefersReducedMotion) {
+        resize();
+        initParticlesArray();
+        animate();
+        
+        window.addEventListener('resize', () => {
+          resize();
+          initParticlesArray();
+        });
+      }
+    }
+
+    // =====================
+    // SCROLL REVEAL
+    // =====================
+    function initScrollReveal() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('active');
+          }
+        });
+      }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    }
+
+    // =====================
+    // NAVIGATION
+    // =====================
+    function initNavigation() {
+      const navbar = document.getElementById('navbar');
+      
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 50) {
+          navbar.classList.add('nav-scrolled');
+        } else {
+          navbar.classList.remove('nav-scrolled');
+        }
+      });
+    }
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      menu.classList.toggle('active');
+      document.body.style.overflow = menu.classList.contains('active') ? 'hidden' : '';
+    }
+
+    // =====================
+    // TOOLS RENDERING
+    // =====================
+    function renderTools() {
+      const grid = document.getElementById('toolsGrid');
+      if (!grid) return;
+
+      const filtered = currentFilter === 'all' 
+        ? aiTools 
+        : aiTools.filter(t => t.category === currentFilter);
+      
+      const toShow = filtered.slice(0, visibleTools);
+      
+      grid.innerHTML = toShow.map((tool, index) => `
+        <div class="reveal glass-card rounded-2xl p-6 card-hover queen-card" style="transition-delay: ${index * 0.05}s;">
+          <div class="flex items-start justify-between mb-4">
+            <div class="w-12 h-12 rounded-xl ${getCategoryGradient(tool.category)} flex items-center justify-center">
+              ${getCategoryIcon(tool.category)}
+            </div>
+            <button onclick="toggleFavorite(${tool.id})" class="heart-btn p-2 ${favorites.includes(tool.id) ? 'active' : ''}" aria-label="Дуртайдаа нэмэх">
+              <svg class="w-5 h-5 ${favorites.includes(tool.id) ? 'text-queen' : 'text-muted'}" viewBox="0 0 24 24" fill="${favorites.includes(tool.id) ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+              </svg>
+            </button>
+          </div>
+          <div class="flex items-center gap-2 mb-2">
+            <h3 class="font-display font-semibold text-lg text-highlight">${tool.name}</h3>
+            ${tool.popular ? '<span class="px-2 py-0.5 text-xs bg-queen/10 text-queen rounded-full">Алдартай</span>' : ''}
+          </div>
+          <p class="text-muted text-sm mb-4 line-clamp-2">${tool.description}</p>
+          <div class="flex items-center gap-2 mb-4">
+            <span class="text-xs text-muted">Шилдэг:</span>
+            <span class="text-xs px-2 py-1 rounded-lg ${getCategoryBadge(tool.category)}">${tool.bestFor}</span>
+          </div>
+          <button onclick="tryTool(${tool.id})" class="w-full btn-secondary py-2.5 rounded-xl text-sm font-medium text-highlight">
+            Турших
+          </button>
+        </div>
+      `).join('');
+
+      // Re-init scroll reveal for new elements
+      setTimeout(() => {
+        document.querySelectorAll('#toolsGrid .reveal').forEach(el => el.classList.add('active'));
+      }, 100);
+    }
+
+    function getCategoryGradient(category) {
+      const gradients = {
+        text: 'bg-gradient-to-br from-queen/20 to-queen/5',
+        image: 'bg-gradient-to-br from-purple-500/20 to-purple-500/5',
+        video: 'bg-gradient-to-br from-rose-500/20 to-rose-500/5',
+        coding: 'bg-gradient-to-br from-blue-500/20 to-blue-500/5',
+        voice: 'bg-gradient-to-br from-emerald-500/20 to-emerald-500/5'
+      };
+      return gradients[category] || gradients.text;
+    }
+
+    function getCategoryIcon(category) {
+      const icons = {
+        text: '<svg class="w-6 h-6 text-queen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>',
+        image: '<svg class="w-6 h-6 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>',
+        video: '<svg class="w-6 h-6 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>',
+        coding: '<svg class="w-6 h-6 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
+        voice: '<svg class="w-6 h-6 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>'
+      };
+      return icons[category] || icons.text;
+    }
+
+    function getCategoryBadge(category) {
+      const badges = {
+        text: 'bg-queen/10 text-queen',
+        image: 'bg-purple-500/10 text-purple-400',
+        video: 'bg-rose-500/10 text-rose-400',
+        coding: 'bg-blue-500/10 text-blue-400',
+        voice: 'bg-emerald-500/10 text-emerald-400'
+      };
+      return badges[category] || badges.text;
+    }
+
+    function filterByCategory(category) {
+      currentFilter = category;
+      visibleTools = 6;
+      
+      // Update active tab
+      document.querySelectorAll('.filter-tab').forEach(tab => {
+        tab.classList.remove('active', 'bg-queen/10', 'text-queen', 'border-queen/30');
+        tab.classList.add('border-transparent');
+        if (tab.dataset.filter === category) {
+          tab.classList.add('active', 'bg-queen/10', 'text-queen', 'border-queen/30');
+          tab.classList.remove('border-transparent');
+        }
+      });
+      
+      renderTools();
+      document.getElementById('tools').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function loadMoreTools() {
+      visibleTools += 6;
+      renderTools();
+    }
+
+    // Filter tabs click handler
+    document.querySelectorAll('.filter-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        currentFilter = tab.dataset.filter;
+        visibleTools = 6;
+        
+        document.querySelectorAll('.filter-tab').forEach(t => {
+          t.classList.remove('active', 'bg-queen/10', 'text-queen', 'border-queen/30');
+          t.classList.add('border-transparent');
+        });
+        tab.classList.add('active', 'bg-queen/10', 'text-queen', 'border-queen/30');
+        tab.classList.remove('border-transparent');
+        
+        renderTools();
+      });
+    });
+
+    // =====================
+    // RECOMMENDATIONS
+    // =====================
+    function showRecommendation(type) {
+      const rec = recommendations[type];
+      if (!rec) return;
+
+      const result = document.getElementById('recommendationResult');
+      const icon = document.getElementById('recIcon');
+      const title = document.getElementById('recTitle');
+      const subtitle = document.getElementById('recSubtitle');
+      const description = document.getElementById('recDescription');
+      const tags = document.getElementById('recTags');
+
+      icon.innerHTML = rec.icon;
+      title.textContent = rec.title;
+      subtitle.textContent = rec.subtitle;
+      description.textContent = rec.description;
+      tags.innerHTML = rec.tags.map(tag => `
+        <span class="px-3 py-1 rounded-full bg-surface border border-border text-sm text-muted">${tag}</span>
+      `).join('');
+
+      result.classList.remove('hidden');
+      result.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function scrollToTools() {
+      document.getElementById('tools').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // =====================
+    // FAVORITES
+    // =====================
+    function toggleFavorite(id) {
+      const index = favorites.indexOf(id);
+      if (index > -1) {
+        favorites.splice(index, 1);
+      } else {
+        favorites.push(id);
+      }
+      
+      localStorage.setItem('queenSeth_favorites', JSON.stringify(favorites));
+      updateFavoritesCount();
+      renderTools();
+    }
+
+    function updateFavoritesCount() {
+      const countEl = document.getElementById('favCount');
+      if (favorites.length > 0) {
+        countEl.textContent = favorites.length;
+        countEl.classList.remove('hidden');
+      } else {
+        countEl.classList.add('hidden');
+      }
+    }
+
+    function openFavorites() {
+      const modal = document.getElementById('favoritesModal');
+      const list = document.getElementById('favoritesList');
+      const empty = document.getElementById('favoritesEmpty');
+      
+      const favoriteTools = aiTools.filter(t => favorites.includes(t.id));
+      
+      if (favoriteTools.length === 0) {
+        list.classList.add('hidden');
+        empty.classList.remove('hidden');
+      } else {
+        list.classList.remove('hidden');
+        empty.classList.add('hidden');
+        
+        list.innerHTML = favoriteTools.map(tool => `
+          <div class="flex items-center gap-4 p-4 rounded-xl bg-surface border border-border">
+            <div class="w-10 h-10 rounded-lg ${getCategoryGradient(tool.category)} flex items-center justify-center flex-shrink-0">
+              ${getCategoryIcon(tool.category)}
+            </div>
+            <div class="flex-1 min-w-0">
+              <h4 class="font-medium text-highlight truncate">${tool.name}</h4>
+              <p class="text-sm text-muted truncate">${tool.bestFor}</p>
+            </div>
+            <button onclick="toggleFavorite(${tool.id}); openFavorites();" class="p-2 text-queen" aria-label="Хасах">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+              </svg>
+            </button>
+          </div>
+        `).join('');
+      }
+      
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeFavorites() {
+      document.getElementById('favoritesModal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    // =====================
+    // COMPARE
+    // =====================
+    function populateCompareSelects() {
+      const select1 = document.getElementById('compareTool1');
+      const select2 = document.getElementById('compareTool2');
+      
+      const options = aiTools.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+      
+      select1.innerHTML = '<option value="">Хэрэгсэл сонгоох...</option>' + options;
+      select2.innerHTML = '<option value="">Хэрэгсэл сонгоох...</option>' + options;
+    }
+
+    function updateComparison() {
+      const id1 = parseInt(document.getElementById('compareTool1').value);
+      const id2 = parseInt(document.getElementById('compareTool2').value);
+      
+      const table = document.getElementById('comparisonTable');
+      const empty = document.getElementById('comparisonEmpty');
+      const body = document.getElementById('comparisonBody');
+      const name1 = document.getElementById('compareName1');
+      const name2 = document.getElementById('compareName2');
+      
+      if (!id1 || !id2) {
+        table.classList.add('hidden');
+        empty.classList.remove('hidden');
+        return;
+      }
+      
+      const tool1 = aiTools.find(t => t.id === id1);
+      const tool2 = aiTools.find(t => t.id === id2);
+      
+      if (!tool1 || !tool2) return;
+      
+      name1.textContent = tool1.name;
+      name2.textContent = tool2.name;
+      
+      const allFeatures = new Set([
+        ...Object.keys(tool1.features || {}),
+        ...Object.keys(tool2.features || {})
+      ]);
+      
+      body.innerHTML = Array.from(allFeatures).map(feature => `
+        <tr>
+          <td class="text-muted">${feature}</td>
+          <td class="text-highlight">${tool1.features?.[feature] || '-'}</td>
+          <td class="text-highlight">${tool2.features?.[feature] || '-'}</td>
+        </tr>
+      `).join('');
+      
+      table.classList.remove('hidden');
+      empty.classList.add('hidden');
+    }
+
+    // =====================
+    // SEARCH
+    // =====================
+    function openSearch() {
+      const modal = document.getElementById('searchModal');
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('searchInput').focus();
+    }
+
+    function closeSearch() {
+      document.getElementById('searchModal').classList.add('hidden');
+      document.body.style.overflow = '';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('searchResults').innerHTML = '';
+    }
+
+    function handleSearch(query) {
+      const results = document.getElementById('searchResults');
+      
+      if (!query.trim()) {
+        results.innerHTML = '';
+        return;
+      }
+      
+      const filtered = aiTools.filter(t => 
+        t.name.toLowerCase().includes(query.toLowerCase()) ||
+        t.description.toLowerCase().includes(query.toLowerCase()) ||
+        t.category.toLowerCase().includes(query.toLowerCase()) ||
+        t.bestFor.toLowerCase().includes(query.toLowerCase())
+      );
+      
+      if (filtered.length === 0) {
+        results.innerHTML = `
+          <div class="text-center py-8 text-muted">
+            <p>"${query}" хайлтаар илэрц олдсонгүй</p>
+          </div>
+        `;
+        return;
+      }
+      
+      results.innerHTML = filtered.map(tool => `
+        <button onclick="tryTool(${tool.id}); closeSearch();" class="w-full flex items-center gap-4 p-4 rounded-xl hover:bg-surface transition-colors text-left">
+          <div class="w-10 h-10 rounded-lg ${getCategoryGradient(tool.category)} flex items-center justify-center flex-shrink-0">
+            ${getCategoryIcon(tool.category)}
+          </div>
+          <div class="flex-1 min-w-0">
+            <h4 class="font-medium text-highlight">${tool.name}</h4>
+            <p class="text-sm text-muted truncate">${tool.description}</p>
+          </div>
+          <span class="text-xs px-2 py-1 rounded-lg ${getCategoryBadge(tool.category)}">${tool.category}</span>
+        </button>
+      `).join('');
+    }
+
+    // Keyboard shortcut for search
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        openSearch();
+      }
+      if (e.key === 'Escape') {
+        closeSearch();
+        closeLogin();
+        closeFavorites();
+      }
+    });
+
+    // =====================
+    // LOGIN / REGISTER
+    // =====================
+    function openLogin() {
+      const modal = document.getElementById('loginModal');
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      showLogin();
+    }
+
+    function closeLogin() {
+      document.getElementById('loginModal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function showLogin() {
+      document.getElementById('loginForm').classList.remove('hidden');
+      document.getElementById('registerForm').classList.add('hidden');
+    }
+
+    function showRegister() {
+      document.getElementById('loginForm').classList.add('hidden');
+      document.getElementById('registerForm').classList.remove('hidden');
+    }
+
+    function handleLogin() {
+      // Simulated login
+      alert('Нэвтрэх амжилттай! (Demo)');
+      closeLogin();
+    }
+
+    function handleRegister() {
+      // Simulated registration
+      alert('Бүртгэл амжилттай! (Demo)');
+      closeLogin();
+    }
+
+    // =====================
+    // TRY TOOL
+    // =====================
+    function tryTool(id) {
+      const tool = aiTools.find(t => t.id === id);
+      if (!tool) return;
+      alert(`"${tool.name}" хэрэгслийг турших (Demo)\n\nТухайн хэрэгслийн вэбсайт руу шилжих боломжтой.`);
+    }
+  </script>
+</body>
+</html>
